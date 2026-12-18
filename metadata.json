@@ -1,0 +1,6 @@
+{
+  "name": "Paytm WalletIQ",
+  "description": "AI-powered Paytm Wallet Intelligence & Financial Management Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

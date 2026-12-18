@@ -1,2 +1,20 @@
-# Paytm-WalletIQ
-WalletIQ is an AI-powered digital wallet concept developed for the Paytm Build for India AI Hackathon. It aims to make digital payments smarter, safer, and more accessible through intelligent financial management.
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/2c438ee3-d6d5-4806-aae9-249d4b1dd4fa
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
