@@ -2,19 +2,18 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# Paytm WalletIQ
 
-This contains everything you need to run your app locally.
+WalletIQ is an AI-powered digital wallet concept developed for the Paytm Build for India AI Hackathon.
 
-View your app in AI Studio: https://ai.studio/apps/2c438ee3-d6d5-4806-aae9-249d4b1dd4fa
+## Run locally
 
-## Run Locally
+Prerequisite: Node.js.
 
-**Prerequisites:**  Node.js
+1. Install dependencies with `npm install`.
+2. Optionally set `GEMINI_API_KEY` in `.env.local` to enable Gemini responses. Without it, the API returns demo responses.
+3. Start the app with `npm run dev`.
 
+## Deploy to Netlify
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Connect the GitHub repository to Netlify. The build command is `npm run build` and the publish directory is `dist` (configured in `netlify.toml`). Set `GEMINI_API_KEY` in the Netlify environment variables to enable Gemini; never commit the key.

@@ -1,31 +1,27 @@
 // server.ts
-import express from "express";
+import express2 from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
+
+// api.ts
+import express from "express";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 dotenv.config();
-var __filename = fileURLToPath(import.meta.url);
-var __dirname = path.dirname(__filename);
-var app = express();
-app.use(express.json({ limit: "1mb" }));
-app.use((req, res, next) => {
-  res.setTimeout(3e4);
-  next();
-});
+var apiApp = express();
+apiApp.use(express.json({ limit: "1mb" }));
 var apiKey = process.env.GEMINI_API_KEY || "";
 var ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
-app.get("/api/v1/health", (req, res) => {
-  const response = {
+apiApp.get("/api/v1/health", (req, res) => {
+  res.json({
     status: "ok",
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     model: "gemini-3.5-flash-lite",
     aiAvailable: !!apiKey
-  };
-  res.json(response);
+  });
 });
-app.post("/api/v1/ai/chat", async (req, res) => {
+apiApp.post("/api/v1/ai/chat", async (req, res) => {
   try {
     const { messages, context, language } = req.body;
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
@@ -45,7 +41,6 @@ app.post("/api/v1/ai/chat", async (req, res) => {
       parts: [{ text: m.content }]
     }));
     if (!ai || !apiKey) {
-      const lastMsg = messages[messages.length - 1]?.content || "";
       let reply = "Based on your recent transactions, you are doing well with your budget! Your largest expense category this week is Food & Dining. How else can I help you today?";
       if (language === "Hindi") {
         reply = "\u0906\u092A\u0915\u0947 \u0939\u093E\u0932\u093F\u092F\u093E \u0932\u0947\u0928-\u0926\u0947\u0928 \u0915\u0947 \u0906\u0927\u093E\u0930 \u092A\u0930, \u0906\u092A \u0905\u092A\u0928\u0947 \u092C\u091C\u091F \u0915\u094B \u0905\u091A\u094D\u091B\u0947 \u0938\u0947 \u092E\u0948\u0928\u0947\u091C \u0915\u0930 \u0930\u0939\u0947 \u0939\u0948\u0902\u0964 \u0907\u0938 \u0939\u092B\u094D\u0924\u0947 \u0906\u092A\u0915\u093E \u0938\u092C\u0938\u0947 \u092C\u0921\u093C\u093E \u0916\u0930\u094D\u091A \u0916\u093E\u0928\u0947-\u092A\u0940\u0928\u0947 \u092A\u0930 \u0939\u0941\u0906 \u0939\u0948\u0964 \u092E\u0948\u0902 \u0906\u092A\u0915\u0940 \u0914\u0930 \u0915\u0948\u0938\u0947 \u092E\u0926\u0926 \u0915\u0930 \u0938\u0915\u0924\u093E \u0939\u0942\u0901?";
@@ -74,7 +69,7 @@ app.post("/api/v1/ai/chat", async (req, res) => {
     res.status(500).json({ error: "AI service error. Please try again later." });
   }
 });
-app.post("/api/v1/ai/analyze", async (req, res) => {
+apiApp.post("/api/v1/ai/analyze", async (req, res) => {
   try {
     const { transactions, balance } = req.body;
     if (!Array.isArray(transactions)) {
@@ -117,8 +112,7 @@ app.post("/api/v1/ai/analyze", async (req, res) => {
     });
     const textResponse = response.text || "{}";
     try {
-      const data = JSON.parse(textResponse);
-      res.json(data);
+      res.json(JSON.parse(textResponse));
     } catch (parseError) {
       res.json({
         healthScore: 75,
@@ -142,17 +136,27 @@ app.post("/api/v1/ai/analyze", async (req, res) => {
     res.status(500).json({ error: "AI service error. Please try again later." });
   }
 });
-app.post("/api/v1/budgets", (req, res) => {
-  const { budgetId, spent } = req.body;
+apiApp.post("/api/v1/budgets", (req, res) => {
+  const { budgetId } = req.body;
   if (!budgetId) {
     return res.status(400).json({ error: "Budget ID is required" });
   }
   res.json({ success: true, message: "Budget updated successfully" });
 });
-app.use((err, req, res, next) => {
+apiApp.use((err, req, res, next) => {
   console.error("Unhandled error:", err);
   res.status(500).json({ error: "Internal server error" });
 });
+
+// server.ts
+var __filename = fileURLToPath(import.meta.url);
+var __dirname = path.dirname(__filename);
+var app = express2();
+app.use((req, res, next) => {
+  res.setTimeout(3e4);
+  next();
+});
+app.use(apiApp);
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
@@ -161,7 +165,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, "dist")));
+    app.use(express2.static(path.resolve(__dirname, "dist")));
     app.get("*", (req, res) => {
       res.sendFile(path.resolve(__dirname, "dist", "index.html"));
     });
@@ -169,7 +173,7 @@ async function startServer() {
   const port = process.env.PORT || 3e3;
   app.listen(port, () => {
     console.log(`Paytm WalletIQ server running on http://localhost:${port}`);
-    console.log(`AI service: ${apiKey ? "Available (Gemini API key set)" : "Unavailable (using fallback)"}`);
+    console.log(`AI service: ${process.env.GEMINI_API_KEY ? "Available (Gemini API key set)" : "Unavailable (using fallback)"}`);
   });
 }
 startServer().catch((error) => {
